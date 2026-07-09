@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoxelCraft</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    background:#87CEEB;
+    overflow:hidden;
+}
+
+#menu{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(#5fb4ff,#2d7d2d);
+}
+
+h1{
+    font-size:70px;
+    color:white;
+    text-shadow:4px 4px black;
+    margin-bottom:40px;
+}
+
+button{
+    width:220px;
+    padding:15px;
+    margin:10px;
+    font-size:24px;
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    background:#4CAF50;
+    color:white;
+}
+
+button:hover{
+    background:#3b923f;
+}
+
+#game{
+    display:none;
+    width:100vw;
+    height:100vh;
+    background:#87CEEB;
+}
+
+#hud{
+    position:absolute;
+    top:10px;
+    left:10px;
+    color:white;
+    font-size:22px;
+    text-shadow:2px 2px black;
+}
+
+canvas{
+    display:block;
+}
+</style>
+</head>
+<body>
+
+<div id="menu">
+<h1>VoxelCraft</h1>
+
+<button onclick="jogar()">Jogar</button>
+<button onclick="alert('Em desenvolvimento!')">Configurações</button>
+<button onclick="window.close()">Sair</button>
+</div>
+
+<div id="game">
+<div id="hud">
+🌳 Mundo Gerado<br>
+⛏️ Clique para minerar
+</div>
+
+<canvas id="canvas"></canvas>
+</div>
+
+<script>
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let blocos=[];
+
+function gerarMundo(){
+
+blocos=[];
+
+for(let x=0;x<40;x++){
+
+let altura=8+Math.floor(Math.random()*4);
+
+for(let y=altura;y<20;y++){
+
+blocos.push({
+x:x*32,
+y:y*32,
+tipo:y==altura?"grama":"terra"
+});
+
+}
+
+}
+
+desenhar();
+
+}
+
+function desenhar(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="#87CEEB";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+for(let b of blocos){
+
+ctx.fillStyle=b.tipo=="grama"?"#2ecc40":"#8B4513";
+ctx.fillRect(b.x,b.y,32,32);
+
+ctx.strokeStyle="black";
+ctx.strokeRect(b.x,b.y,32,32);
+
+}
+
+}
+
+canvas.onclick=function(e){
+
+const x=e.clientX;
+const y=e.clientY;
+
+blocos=blocos.filter(b=>!(x>b.x&&x<b.x+32&&y>b.y&&y<b.y+32));
+
+desenhar();
+
+}
+
+function jogar(){
+
+document.getElementById("menu").style.display="none";
+document.getElementById("game").style.display="block";
+
+gerarMundo();
+
+}
+
+window.onresize=()=>{
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+desenhar();
+}
+
+</script>
+
+</body>
+</html>
